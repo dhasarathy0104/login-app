@@ -1,15 +1,14 @@
 import { useNavigate } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
-import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import '../styles/dashboard.css'
 
 export default function DashboardPage() {
-  const { user } = useAuth()
+  const { user, lock } = useAuth()
   const navigate = useNavigate()
 
-  async function handleLogout() {
-    await supabase.auth.signOut()
+  function handleLogout() {
+    lock()
     navigate('/login')
   }
 

@@ -7,6 +7,7 @@ import PasswordField from '../components/PasswordField'
 import BiometricButtons from '../components/BiometricButtons'
 import InfoBanner from '../components/InfoBanner'
 import ForgotPasswordModal from '../components/ForgotPasswordModal'
+import { useAuth } from '../context/AuthContext'
 import {
   isWebAuthnSupported,
   isPlatformAuthenticatorAvailable,
@@ -19,6 +20,7 @@ import '../styles/auth.css'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const { unlock } = useAuth()
 
   const [step, setStep] = useState('form') // form | biometric-offer
   const [email, setEmail] = useState('')
@@ -74,6 +76,7 @@ export default function LoginPage() {
       } = await supabase.auth.getSession()
 
       if (session) {
+        unlock()
         navigate('/dashboard')
       } else {
         setBiometricNotice('Your session expired. Please log in with your password.')
@@ -100,6 +103,8 @@ export default function LoginPage() {
       setFormError(error.message)
       return
     }
+
+    unlock()
 
     const marker = getBiometricMarker()
     const alreadyEnrolled = marker?.userId === data.user.id
